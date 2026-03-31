@@ -245,6 +245,145 @@ export type ShipToPresetUpdate = Partial<ShipToPresetInsert>
 export type ProjectUpdate = Partial<ProjectInsert>
 export type ProjectItemUpdate = Partial<ProjectItemInsert>
 
+// ------ PDF Generator row types ---------------------------
+
+export type JobStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
+export type TemplatePaperSize = 'A4' | 'Letter' | 'Legal' | 'A3'
+export type TemplateOrientation = 'portrait' | 'landscape'
+
+export type AirtableConnection = {
+  id: string
+  company_id: string
+  name: string
+  access_token: string
+  token_type: string
+  workspace_id: string | null
+  workspace_name: string | null
+  is_active: boolean
+  last_synced_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type AirtableBase = {
+  id: string
+  connection_id: string
+  airtable_base_id: string
+  name: string
+  permission_level: string | null
+  cached_at: string
+}
+
+export type AirtableTableCache = {
+  id: string
+  base_id: string
+  airtable_table_id: string
+  name: string
+  primary_field_id: string | null
+  fields: Record<string, unknown>[]
+  views: Record<string, unknown>[]
+  cached_at: string
+}
+
+export type DocumentTemplate = {
+  id: string
+  company_id: string
+  connection_id: string | null
+  airtable_base_id: string | null
+  airtable_table_id: string | null
+  airtable_view_id: string | null
+  name: string
+  description: string | null
+  template_type: 'html' | 'drag_drop'
+  html_content: string
+  css_content: string
+  paper_size: TemplatePaperSize
+  orientation: TemplateOrientation
+  margin_top: number
+  margin_right: number
+  margin_bottom: number
+  margin_left: number
+  header_html: string | null
+  footer_html: string | null
+  theme_id: string | null
+  writeback_enabled: boolean
+  writeback_url_field_id: string | null
+  writeback_status_field_id: string | null
+  writeback_ts_field_id: string | null
+  is_active: boolean
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type FieldMapping = {
+  id: string
+  template_id: string
+  variable_name: string
+  airtable_field_id: string
+  airtable_field_name: string
+  field_type: string
+  format_rule: Record<string, unknown> | null
+  default_value: string | null
+  is_line_item: boolean
+  linked_table_id: string | null
+  sort_order: number
+}
+
+export type GenerationJob = {
+  id: string
+  company_id: string
+  template_id: string
+  status: JobStatus
+  airtable_record_id: string
+  airtable_record_name: string | null
+  record_snapshot: Record<string, unknown> | null
+  error_message: string | null
+  retry_count: number
+  max_retries: number
+  started_at: string | null
+  completed_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type GeneratedDocument = {
+  id: string
+  company_id: string
+  job_id: string | null
+  template_id: string
+  airtable_record_id: string
+  airtable_record_name: string | null
+  file_name: string
+  storage_path: string
+  storage_url: string | null
+  public_url: string | null
+  file_size_bytes: number | null
+  page_count: number | null
+  written_back_to_airtable: boolean
+  writeback_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type BrandingTheme = {
+  id: string
+  company_id: string
+  name: string
+  primary_color: string
+  secondary_color: string
+  accent_color: string
+  logo_url: string | null
+  font_family: string
+  font_size_base: number
+  is_default: boolean
+  created_at: string
+  updated_at: string
+}
+
 // ------ Supabase Database type (used by createClient<Database>) --
 
 export type Database = {
@@ -290,6 +429,46 @@ export type Database = {
         Insert: ProjectItemInsert
         Update: ProjectItemUpdate
       }
+      airtable_connections: {
+        Row: AirtableConnection
+        Insert: Omit<AirtableConnection, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<AirtableConnection, 'id' | 'company_id' | 'created_at' | 'updated_at'>>
+      }
+      airtable_bases: {
+        Row: AirtableBase
+        Insert: Omit<AirtableBase, 'id'>
+        Update: Partial<Omit<AirtableBase, 'id' | 'connection_id'>>
+      }
+      airtable_tables: {
+        Row: AirtableTableCache
+        Insert: Omit<AirtableTableCache, 'id'>
+        Update: Partial<Omit<AirtableTableCache, 'id' | 'base_id'>>
+      }
+      document_templates: {
+        Row: DocumentTemplate
+        Insert: Omit<DocumentTemplate, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<DocumentTemplate, 'id' | 'company_id' | 'created_at' | 'updated_at'>>
+      }
+      field_mappings: {
+        Row: FieldMapping
+        Insert: Omit<FieldMapping, 'id'>
+        Update: Partial<Omit<FieldMapping, 'id' | 'template_id'>>
+      }
+      generation_jobs: {
+        Row: GenerationJob
+        Insert: Omit<GenerationJob, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<GenerationJob, 'id' | 'company_id' | 'created_at' | 'updated_at'>>
+      }
+      generated_documents: {
+        Row: GeneratedDocument
+        Insert: Omit<GeneratedDocument, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<GeneratedDocument, 'id' | 'company_id' | 'created_at' | 'updated_at'>>
+      }
+      branding_themes: {
+        Row: BrandingTheme
+        Insert: Omit<BrandingTheme, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<BrandingTheme, 'id' | 'company_id' | 'created_at' | 'updated_at'>>
+      }
     }
     Enums: {
       user_role: UserRole
@@ -299,6 +478,7 @@ export type Database = {
       financial_status: FinancialStatus
       fulfillment_status: FulfillmentStatus
       ship_to_type: ShipToType
+      job_status: JobStatus
     }
   }
 }
